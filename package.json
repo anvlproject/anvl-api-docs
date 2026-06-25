@@ -1,0 +1,8 @@
+{
+  "name": "anvl-api-docs",
+  "version": "1.0.0",
+  "description": "Complete API documentation for the ANVL platform — 56 endpoints covering DexScreener, Jupiter, GMGN, Forge, Auth, and more.",
+  "keywords": ["anvl", "api", "docs", "solana", "dexscreener", "jupiter", "gmgn"],
+  "license": "MIT",
+  "scripts": { "dev": "npx serve src -p 4002" }
+}

@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANVL Public API Documentation</title>
+  <style>
+    :root{--bg:#0F0F1A;--card:#18182A;--border:#2A2A3E;--text:#E0E0F0;--muted:#888899;--accent:#F5A623;--green:#4ade80;--blue:#60a5fa;--red:#f87171;--font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--mono:'Courier New',Consolas,monospace;}
+    *{box-sizing:border-box;margin:0;padding:0;}
+    body{background:var(--bg);color:var(--text);font-family:var(--font);display:flex;min-height:100vh;}
+
+    /* Sidebar */
+    nav{width:260px;min-height:100vh;border-right:1px solid var(--border);padding:24px 0;position:sticky;top:0;overflow-y:auto;flex-shrink:0;}
+    .nav-logo{padding:0 24px 24px;font-size:16px;font-weight:800;color:var(--accent);letter-spacing:2px;border-bottom:1px solid var(--border);}
+    .nav-logo span{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px;letter-spacing:1px;}
+    .nav-section{padding:16px 24px 4px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:2px;}
+    nav a{display:block;padding:8px 24px;color:var(--muted);text-decoration:none;font-size:13px;transition:color .15s;}
+    nav a:hover,nav a.active{color:var(--accent);}
+    .method{display:inline-block;font-size:9px;font-weight:700;padding:1px 5px;border-radius:3px;margin-right:5px;font-family:var(--mono);}
+    .get{background:rgba(96,165,250,.15);color:var(--blue);}
+    .post{background:rgba(74,222,128,.15);color:var(--green);}
+
+    /* Main */
+    main{flex:1;max-width:860px;padding:40px 48px;overflow-x:hidden;}
+    h1{font-size:36px;font-weight:800;margin-bottom:8px;}
+    .subtitle{color:var(--muted);font-size:16px;margin-bottom:40px;}
+
+    h2{font-size:22px;font-weight:700;color:var(--accent);margin:48px 0 8px;padding-top:8px;border-top:1px solid var(--border);}
+    h3{font-size:16px;font-weight:700;margin:24px 0 8px;}
+    p{color:var(--muted);font-size:14px;line-height:1.7;margin-bottom:12px;}
+
+    .endpoint{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:16px 20px;margin:12px 0;}
+    .endpoint-line{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+    .endpoint-path{font-family:var(--mono);font-size:14px;font-weight:600;color:var(--text);}
+    .endpoint-desc{color:var(--muted);font-size:13px;}
+
+    pre{background:#0a0a12;border:1px solid var(--border);border-radius:6px;padding:16px;overflow-x:auto;margin:12px 0;font-family:var(--mono);font-size:13px;line-height:1.6;}
+    code{font-family:var(--mono);font-size:13px;background:rgba(255,255,255,.06);padding:1px 5px;border-radius:3px;}
+    .label{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:700;margin-right:6px;}
+    .label-free{background:rgba(136,136,153,.15);color:var(--muted);}
+    .label-auth{background:rgba(245,166,35,.12);color:var(--accent);}
+    .label-admin{background:rgba(248,113,113,.12);color:var(--red);}
+
+    .param-table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0;}
+    .param-table th{text-align:left;color:var(--muted);font-size:11px;text-transform:uppercase;padding:6px 0;border-bottom:1px solid var(--border);}
+    .param-table td{padding:8px 0;border-bottom:1px solid rgba(42,42,62,.5);vertical-align:top;}
+    .param-table td:first-child{font-family:var(--mono);color:var(--blue);padding-right:12px;white-space:nowrap;}
+    .param-table td:last-child{color:var(--muted);}
+
+    .rate-limit{background:rgba(245,166,35,.07);border:1px solid rgba(245,166,35,.2);border-radius:6px;padding:12px 16px;font-size:13px;color:var(--accent);margin:16px 0;}
+
+    footer{padding:40px 48px 24px;border-top:1px solid var(--border);margin-top:48px;}
+    footer a{color:var(--accent);text-decoration:none;}
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">⚒ ANVL <span>API DOCS v1</span></div>
+  <div class="nav-section">Getting Started</div>
+  <a href="#overview">Overview</a>
+  <a href="#auth">Authentication</a>
+  <a href="#rate-limits">Rate Limits</a>
+  <div class="nav-section">Endpoints</div>
+  <a href="#stats"><span class="method get">GET</span>Stats</a>
+  <a href="#dexscreener"><span class="method get">GET</span>DexScreener</a>
+  <a href="#jupiter"><span class="method get">GET</span>Jupiter</a>
+  <a href="#gmgn"><span class="method get">GET</span>GMGN</a>
+  <a href="#forge"><span class="method get">GET</span>Forge</a>
+  <a href="#ticker"><span class="method get">GET</span>Ticker</a>
+  <a href="#buys"><span class="method get">GET</span>Buy Feed</a>
+  <a href="#holders"><span class="method get">GET</span>Holders</a>
+  <div class="nav-section">Resources</div>
+  <a href="https://anvl.site" target="_blank">↗ anvl.site</a>
+  <a href="https://github.com/anvlproject" target="_blank">↗ GitHub</a>
+</nav>
+
+<main>
+  <h1>ANVL Public API</h1>
+  <p class="subtitle">Production-hardened proxy routes for DexScreener, Jupiter, GMGN, and Solana data — built into the ANVL platform and open for public use.</p>
+
+  <!-- OVERVIEW -->
+  <h2 id="overview">Overview</h2>
+  <p>ANVL runs a set of server-side proxy routes that handle CORS, rate limiting, and caching for the third-party data sources powering the platform. These routes process thousands of requests daily for ANVL's own frontend.</p>
+  <p>Base URL: <code>https://anvl.site</code></p>
+  <p>All responses are JSON. All endpoints are HTTPS only.</p>
+
+  <!-- AUTH -->
+  <h2 id="auth">Authentication</h2>
+  <p>Most endpoints are public and require no authentication. Endpoints marked <span class="label label-auth">Auth Required</span> need a valid ANVL session cookie set via Sign-In-With-Solana.</p>
+  <p>Endpoints marked <span class="label label-free">Public</span> work without any credentials.</p>
+
+  <h3>Sign In (SIWS)</h3>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method post">POST</span><span class="endpoint-path">/api/auth/nonce</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Request a one-time sign-in nonce for a wallet.</div>
+  </div>
+  <pre>// Request
+{ "wallet": "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU" }
+
+// Response
+{ "nonce": "a3f8c2...", "issuedAt": "2026-06-25T12:00:00.000Z" }</pre>
+
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method post">POST</span><span class="endpoint-path">/api/auth/verify</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Verify a signed SIWS message and receive a session cookie.</div>
+  </div>
+  <pre>// Request
+{ "wallet": "7xKX...", "signature": "base64...", "message": "anvl.site wants you to sign in..." }
+
+// Response — sets anvl_session cookie (7-day TTL)
+{ "wallet": "7xKX...", "tier": "smith", "balance": 125000, "expiresAt": 1750000000000 }</pre>
+
+  <!-- RATE LIMITS -->
+  <h2 id="rate-limits">Rate Limits</h2>
+  <div class="rate-limit">Global: 120 requests / 15 minutes per IP. Write endpoints: 20 requests / 15 minutes per IP.</div>
+  <p>Caching: DexScreener responses are cached for 30 seconds. Stats are cached for 5 minutes. Rate limit headers are included in all responses (<code>RateLimit-Remaining</code>, <code>RateLimit-Reset</code>).</p>
+
+  <!-- STATS -->
+  <h2 id="stats">Platform Stats</h2>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/stats</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Live platform metrics — total coin sites and registered wallets.</div>
+  </div>
+  <pre>curl https://anvl.site/api/stats
+
+// Response
+{ "projectCount": 1284, "userCount": 892, "fallback": false }</pre>
+
+  <!-- DEXSCREENER -->
+  <h2 id="dexscreener">DexScreener</h2>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/dexscreener</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Token pair data by chain and address.</div>
+  </div>
+  <table class="param-table"><thead><tr><th>Param</th><th>Type</th><th>Description</th></tr></thead><tbody>
+    <tr><td>chain</td><td>string</td><td>Chain name: <code>solana</code>, <code>ethereum</code>, <code>bsc</code>, etc.</td></tr>
+    <tr><td>address</td><td>string</td><td>Token mint or contract address</td></tr>
+  </tbody></table>
+  <pre>curl "https://anvl.site/api/dexscreener?chain=solana&address=DezXAZ8z7Pn..."</pre>
+
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/dexscreener/search</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Search tokens by name or symbol.</div>
+  </div>
+  <pre>curl "https://anvl.site/api/dexscreener/search?q=BONK"</pre>
+
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/dexscreener/boosts</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Top boosted tokens — used for the live ticker on the ANVL landing page.</div>
+  </div>
+
+  <!-- JUPITER -->
+  <h2 id="jupiter">Jupiter Swap</h2>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/jupiter/quote</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Get best swap route and output amount from Jupiter.</div>
+  </div>
+  <table class="param-table"><thead><tr><th>Param</th><th>Type</th><th>Description</th></tr></thead><tbody>
+    <tr><td>inputMint</td><td>string</td><td>Input token mint address</td></tr>
+    <tr><td>outputMint</td><td>string</td><td>Output token mint address</td></tr>
+    <tr><td>amount</td><td>number</td><td>Input amount in atomic units</td></tr>
+    <tr><td>slippageBps</td><td>number</td><td>Slippage tolerance in bps (optional, default 50)</td></tr>
+  </tbody></table>
+  <pre>curl "https://anvl.site/api/jupiter/quote?inputMint=So111...112&outputMint=DezXA...263&amount=1000000"</pre>
+
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method post">POST</span><span class="endpoint-path">/api/jupiter/swap</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Build a serialized swap transaction from a Jupiter quote. Returns base64-encoded VersionedTransaction ready to sign.</div>
+  </div>
+  <pre>// Request
+{ "quoteResponse": { ...quote object from /api/jupiter/quote... }, "userPublicKey": "7xKX..." }
+
+// Response
+{ "swapTransaction": "base64encodedtransaction..." }</pre>
+
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/jupiter/token</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Token metadata from Jupiter token list.</div>
+  </div>
+  <pre>curl "https://anvl.site/api/jupiter/token?address=DezXAZ8z7Pn..."</pre>
+
+  <!-- GMGN -->
+  <h2 id="gmgn">GMGN Market Intelligence</h2>
+  <p>GMGN endpoints provide advanced market data for Solana memecoins. All are public read-only proxies.</p>
+
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/gmgn/trending</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Top trending Solana tokens by volume and momentum.</div>
+  </div>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/gmgn/trenches</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Newest token pairs — new launches and early-stage tokens.</div>
+  </div>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/gmgn/token/info</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Full token metadata, price, and social data.</div>
+  </div>
+  <pre>curl "https://anvl.site/api/gmgn/token/info?address=DezXAZ8z7Pn..."</pre>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/gmgn/security</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Security / rug check: honeypot, mintable, LP lock, holder concentration.</div>
+  </div>
+  <pre>curl "https://anvl.site/api/gmgn/security?address=DezXAZ8z7Pn..."
+// { is_honeypot: false, lp_locked: true, lp_lock_percent: 100, risk_level: "low", ... }</pre>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/gmgn/token/holders</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Top holders breakdown for a token.</div>
+  </div>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/gmgn/signals</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Trading signals and momentum indicators.</div>
+  </div>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/gmgn/portfolio</span><span class="label label-auth">Auth Required</span></div>
+    <div class="endpoint-desc">Wallet portfolio — token holdings and P&amp;L.</div>
+  </div>
+  <pre>curl -b "anvl_session=..." "https://anvl.site/api/gmgn/portfolio?wallet=7xKX..."</pre>
+
+  <!-- FORGE -->
+  <h2 id="forge">Forge (P2E)</h2>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/forge/leaderboard</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Top Forge players by points. Updates in real time.</div>
+  </div>
+  <pre>curl https://anvl.site/api/forge/leaderboard
+// { leaderboard: [{ wallet, points, tier, rank }, ...] }</pre>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/forge/blacksmiths</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Available Blacksmith variants with requirements and rewards.</div>
+  </div>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/forge/convert</span><span class="label label-auth">Auth Required</span></div>
+    <div class="endpoint-desc">Conversion config + current user balance + cooldown status.</div>
+  </div>
+
+  <!-- TICKER + BUYS + HOLDERS -->
+  <h2 id="ticker">Live Ticker</h2>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/ticker</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Top boosted memecoin tickers for scrolling display. Returns name, symbol, price, and 24h change.</div>
+  </div>
+
+  <h2 id="buys">Buy Feed</h2>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/buys</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Recent real buy transactions for a token via Helius. Only real on-chain data — no fabrication.</div>
+  </div>
+  <pre>curl "https://anvl.site/api/buys?mint=DezXAZ8z7Pn..."</pre>
+
+  <h2 id="holders">Holder Count</h2>
+  <div class="endpoint">
+    <div class="endpoint-line"><span class="method get">GET</span><span class="endpoint-path">/api/holders</span><span class="label label-free">Public</span></div>
+    <div class="endpoint-desc">Real holder count for a Solana token via Helius.</div>
+  </div>
+  <pre>curl "https://anvl.site/api/holders?mint=DezXAZ8z7Pn..."
+// { count: 8421, mint: "DezXAZ8z7Pn..." }</pre>
+
+  <footer>
+    <p>
+      🌐 <a href="https://anvl.site">anvl.site</a> &nbsp;·&nbsp;
+      🐦 <a href="https://x.com/anvlproject">@anvlproject</a> &nbsp;·&nbsp;
+      📱 <a href="https://www.tiktok.com/@anvlproject">TikTok</a> &nbsp;·&nbsp;
+      💬 <a href="https://t.me/anvlproject">Telegram</a> &nbsp;·&nbsp;
+      👾 <a href="https://github.com/anvlproject">GitHub</a> &nbsp;·&nbsp;
+      ✍️ <a href="https://anvlproject.medium.com">Medium</a>
+    </p>
+    <p style="margin-top:8px;color:var(--muted);">ANVL Platform — Built on Solana · Powered by Supabase · Deployed on Vercel</p>
+  </footer>
+</main>
+
+</body>
+</html>
